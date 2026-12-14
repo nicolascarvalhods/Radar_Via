@@ -1,0 +1,71 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214357,
+          -30.04325
+        ]
+      },
+      "properties": {
+        "id": "PC1",
+        "nome": "João Pessoa x Jerônimo de Ornelas",
+        "n_sinistros": 10,
+        "n_atropelamentos": 8,
+        "anos": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.212961,
+          -30.045645
+        ]
+      },
+      "properties": {
+        "id": "PC2",
+        "nome": "João Pessoa 1827-1831",
+        "n_sinistros": 4,
+        "n_atropelamentos": 4,
+        "anos": [
+          2021,
+          2024,
+          2026
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214205,
+          -30.045274
+        ]
+      },
+      "properties": {
+        "id": "PC3",
+        "nome": "Azenha 171-175",
+        "n_sinistros": 5,
+        "n_atropelamentos": 3,
+        "anos": [
+          2021,
+          2022,
+          2023,
+          2024
+        ]
+      }
+    }
+  ]
+}

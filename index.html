@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<title>Radar da Via · Entorno do Julinho</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --brand: #0d9488;
+  --brand-ink: #ffffff;
+  --brand-soft: rgba(13, 148, 136, 0.12);
+  --brand-border: rgba(13, 148, 136, 0.35);
+  --ok: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.14);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.14);
+  --warn-ink: #92400e;
+  --bad: #dc2626;
+  --bad-soft: rgba(220, 38, 38, 0.14);
+  --pin-b: #334155;
+  --shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  --sheet-shadow: 0 -8px 30px rgba(15, 23, 42, 0.14);
+  --r: 14px;
+  --r-sm: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html[data-theme="dark"] {
+  --bg: #090d16;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --surface-hover: #263349;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --line: #283548;
+  --brand: #10b981;
+  --brand-ink: #042f2e;
+  --brand-soft: rgba(16, 185, 129, 0.16);
+  --brand-border: rgba(16, 185, 129, 0.45);
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.18);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.18);
+  --warn-ink: #fcd34d;
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.18);
+  --pin-b: #64748b;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --sheet-shadow: 0 -10px 32px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- Layout Principal ---------- */
+.app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+.mapwrap { position: absolute; inset: 0; z-index: 1; }
+#map { position: absolute; inset: 0; background: var(--bg); }
+
+.leaflet-tile-pane { transition: filter 0.25s ease; }
+html[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.65) brightness(0.85) contrast(1.08);
+}
+
+/* Floating Card no Desktop / Bottom Sheet no Mobile */
+aside {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.sheet-handle {
+  display: none;
+  width: 100%;
+  padding: 12px 0 6px;
+  background: transparent;
+  border: 0;
+  justify-content: center;
+  align-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-handle:active { cursor: grabbing; }
+.sheet-handle span {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+/* Cabeçalho */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 10px;
+}
+.brand-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; display: flex; align-items: center; gap: 7px; }
+.brand-title p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.theme-btn:hover { border-color: var(--brand); }
+
+/* Abas */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0 16px 8px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tab {
+  border: 0;
+  background: transparent;
+  padding: 7px 6px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+.tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Área rolável */
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 18px 24px;
+  overscroll-behavior: contain;
+}
+.panel::-webkit-scrollbar { width: 5px; }
+.panel::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+
+/* Rodapé fixo (Sticky CTA) */
+.sticky-cta {
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  z-index: 10;
+}
+
+/* ---------- Tipografia & Helpers ---------- */
+h2 {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+h2:first-child { margin-top: 0; }
+.note { font-size: 12.5px; color: var(--muted); }
+.notice {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: var(--warn-ink);
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+
+/* ---------- Inputs & Botões ---------- */
+.route-box {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.field { position: relative; }
+.field + .field { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.inrow { display: flex; align-items: center; gap: 6px; }
+.pin-tag {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--brand);
+  flex: none;
+}
+.pin-tag.b { background: var(--pin-b); }
+
+input[type=text], textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+input[type=text]::placeholder, textarea::placeholder { color: var(--muted); }
+input[type=text]:focus, textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+textarea { border-color: var(--line); resize: vertical; min-height: 68px; }
+
+.icon-btn {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.icon-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+.btn {
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.btn.primary:hover:not(:disabled) { color: var(--brand-ink); filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 6px 8px; }
+.btn.block { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 14px; font-size: 14px; }
+
+.quick-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.quick-actions .btn { flex: 1 1 auto; padding: 7px 9px; font-size: 12px; background: var(--surface-2); }
+
+.mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.chip[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+/* Autocomplete */
+.sugg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 1200;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  list-style: none;
+  padding: 4px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+.sugg li { padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; line-height: 1.35; }
+.sugg li:hover { background: var(--brand-soft); }
+.sugg li small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.sugg li.info { cursor: default; color: var(--muted); }
+.sugg li.info:hover { background: none; }
+
+/* ---------- Cards de Rota ---------- */
+.route {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  transition: all 0.15s ease;
+}
+.route[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.route .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.route .name { font-weight: 700; font-size: 14px; }
+.route .meta { color: var(--muted); font-size: 12.5px; margin: 3px 0 8px; }
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  white-space: nowrap;
+}
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.neutral { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+
+.exp-bar {
+  height: 6px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.exp-bar span { display: block; height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+.warn { list-style: none; margin: 0; padding: 0; }
+.warn li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.warn li:first-child { border-top: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 5px; }
+
+/* ---------- Relatar ---------- */
+.loc-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  margin-bottom: 12px;
+}
+.loc-banner strong { display: block; font-size: 13px; color: var(--ink); }
+.loc-banner span { font-size: 12px; color: var(--muted); }
+
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cat:last-child { grid-column: 1 / -1; }
+.cat svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.cat[aria-checked="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.cat[aria-checked="true"] svg { color: var(--brand); }
+.cont { text-align: right; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+/* ---------- Mapa & Pontos Críticos ---------- */
+.hotspots { display: grid; gap: 8px; margin-bottom: 14px; }
+.hotspot-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.hotspot-card:hover { border-color: var(--warn); }
+.hotspot-card strong { display: block; font-size: 13px; }
+.hotspot-card small { color: var(--muted); font-size: 11.5px; }
+
+.layer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.layer:last-of-type { border-bottom: 0; }
+input[type=checkbox] { accent-color: var(--brand); width: 16px; height: 16px; margin: 0; }
+
+.count { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 4px; }
+.count strong { font-size: 24px; letter-spacing: -0.02em; }
+
+.leg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 12.5px; }
+.leg div { display: flex; align-items: center; gap: 8px; }
+.sw { width: 11px; height: 11px; border-radius: 50%; flex: none; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+
+details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+details p, details ol { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+details ol { padding-left: 18px; }
+details li { margin-bottom: 5px; }
+
+/* ---------- Overlays do Mapa ---------- */
+.toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 500;
+  max-width: calc(100vw - 32px);
+}
+.toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast button { border: 0; background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12px; }
+.toast button.ok { background: var(--brand); color: var(--brand-ink); }
+
+.center-reticle {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 200px);
+  transform: translate(-50%, -100%);
+  z-index: 950;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.15s ease;
+}
+.center-reticle.dragging { transform: translate(-50%, -115%) scale(1.08); }
+.reticle-bubble {
+  background: var(--brand);
+  color: var(--brand-ink);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.reticle-pin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--brand);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.reticle-dot {
+  width: 8px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  margin-top: 3px;
+}
+
+.pinAB {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+}
+.pinAB.b { background: var(--pin-b); }
+
+.pop { min-width: 210px; font-size: 13px; color: #0f172a; }
+.pop strong { font-size: 14px; }
+.pop div { margin-top: 3px; }
+.pop .btn { margin-top: 8px; width: 100%; padding: 7px; background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+
+@media (max-width: 820px) {
+  aside {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 54dvh;
+    border-radius: 22px 22px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: var(--sheet-shadow);
+    transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  }
+  aside.peek { height: 196px; }
+  aside.full { height: 86dvh; }
+  .sheet-handle { display: flex; }
+  .brand { padding: 4px 16px 8px; }
+  .brand-title h1 { font-size: 16px; }
+  .center-reticle { left: 50%; top: 27dvh; }
+  aside.peek ~ .mapwrap .center-reticle { top: 42dvh; }
+}
+
+/* ===== Navegação em tela cheia ===== */
+body.nav-on aside { display: none !important; }
+@media (max-width: 820px) {
+  body.nav-on .leaflet-top.leaflet-right { top: 88px; }
+}
+.nav-top {
+  position: fixed; top: 12px; left: 12px; z-index: 1100;
+  width: min(420px, calc(100vw - 24px));
+  display: flex; gap: 10px; align-items: center;
+  background: var(--brand); color: #fff;
+  border-radius: 14px; padding: 8px 12px; box-shadow: var(--shadow);
+}
+.nav-top.alerta { background: #b45309; }
+.nav-top-icone { font-size: 26px; line-height: 1; width: 30px; text-align: center; flex: none; }
+.nav-top-dist { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.nav-top-instr { font-size: 13px; opacity: 0.95; }
+.nav-bottom {
+  position: fixed; left: 12px; bottom: 58px; z-index: 1100;
+  width: min(420px, calc(100vw - 24px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 12px 10px 14px; box-shadow: var(--shadow);
+}
+.nav-tempo { font-size: 19px; font-weight: 800; }
+.nav-resumo { font-size: 13px; color: var(--muted); }
+.nav-sair {
+  flex: none;
+  background: #b42318; color: #fff; border: 0; border-radius: 999px;
+  padding: 11px 22px; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.nav-recentrar {
+  position: fixed; right: 16px; bottom: 134px; z-index: 1100;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; padding: 10px 16px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sheet">
+    <button class="sheet-handle" id="sheetHandle" type="button" aria-label="Alternar altura do painel"><span></span></button>
+
+    <header class="brand">
+      <div class="brand-title">
+        <h1>Radar da Via</h1>
+        <p>Menor exposição no entorno do Julinho</p>
+      </div>
+      <button class="theme-btn" id="bTema" type="button" title="Alternar tema Dia/Noite">
+        <span id="temaIcon">☀️</span>
+        <span id="temaLabel">Dia</span>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Seções">
+      <button class="tab" role="tab" data-aba="rota" aria-selected="true">Rota</button>
+      <button class="tab" role="tab" data-aba="relatar" aria-selected="false">Relatar</button>
+      <button class="tab" role="tab" data-aba="mapa" aria-selected="false">Mapa</button>
+    </nav>
+
+    <div class="panel" id="panelScroll">
+      <!-- ================= ABA ROTA ================= -->
+      <section data-painel="rota">
+        <div id="avisoCfg" class="notice" hidden></div>
+
+        <div id="formRota">
+          <div class="route-box">
+            <div class="field">
+              <div class="inrow">
+                <span class="pin-tag">A</span>
+                <input type="text" id="inA" placeholder="Origem: rua, número ou mapa" autocomplete="off">
+                <button class="icon-btn" id="bMapA" type="button" title="Marcar origem no mapa">Mapa</button>
+              </div>
+              <ul class="sugg" id="sgA" hidden></ul>
+            </div>
+
+            <div class="field">
+              <div class="inrow">
+                <span class="pin-tag b">B</span>
+                <input type="text" id="inB" placeholder="Destino: rua, número ou mapa" autocomplete="off">
+                <button class="icon-btn" id="bMapB" type="button" title="Marcar destino no mapa">Mapa</button>
+              </div>
+              <ul class="sugg" id="sgB" hidden></ul>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="btn" id="bGeo" type="button">Minha posição</button>
+            <button class="btn" id="bEscola" type="button">Ao colégio</button>
+            <button class="btn" id="bTroca" type="button">Inverter</button>
+            <button class="btn ghost" id="bLimpa" type="button">Limpar</button>
+          </div>
+
+          <div class="mode-row">
+            <div class="chips" role="group" aria-label="Modo de deslocamento">
+              <button class="chip" type="button" id="mFoot" aria-pressed="true">A pé</button>
+              <button class="chip" type="button" id="mBike" aria-pressed="false">Bicicleta</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="note" id="status">Defina origem e destino para calcular o trajeto de menor exposição.</p>
+
+        <div id="resultado"></div>
+        <div id="pontos"></div>
+
+        <details>
+          <summary>Como usar & Auditoria do modelo</summary>
+          <ol>
+            <li>Digite origem e destino ou toque em <strong>Mapa</strong> para marcar diretamente na via.</li>
+            <li>Endereços aproximados pedem ajuste fino do pino antes do cálculo para garantir precisão na travessia.</li>
+            <li><strong>Ponto crítico</strong> indica cruzamento com histórico recorrente de sinistros no DataPOA.</li>
+            <li>“Menor risco” compara registros oficiais e relatos comunitários — mantenha atenção redobrada ao atravessar.</li>
+          </ol>
+          <div style="margin-top:10px">
+            <button class="btn" id="bSens" type="button" style="font-size:12px;padding:6px 10px">Rodar diagnóstico de sensibilidade</button>
+            <p class="note" id="sensRes"></p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================= ABA RELATAR ================= -->
+      <section data-painel="relatar" hidden>
+        <div id="relAviso" class="notice" hidden></div>
+
+        <div class="loc-banner">
+          <div>
+            <strong id="relEndTitulo">Arraste o mapa até o ponto exato</strong>
+            <span id="relEndSub">A mira central marca o local do relato anônimo</span>
+          </div>
+          <button class="btn" id="bRelGeo" type="button" style="padding:7px 10px;font-size:12px">Usar GPS</button>
+        </div>
+
+        <h2>1. Tipo de problema</h2>
+        <div class="cats" role="radiogroup" id="cats"></div>
+
+        <h2>2. Descrição (opcional)</h2>
+        <textarea id="desc" maxlength="300" rows="2" placeholder="Ex.: faixa apagada em frente à parada de ônibus..."></textarea>
+        <div class="cont" id="cont">0/300</div>
+
+        <button class="btn primary block" id="bEnviar" type="button" disabled style="margin-top:10px">Enviar relato para moderação</button>
+        <p class="note" id="relMsg" style="margin-top:8px"></p>
+      </section>
+
+      <!-- ================= ABA MAPA ================= -->
+      <section data-painel="mapa" hidden>
+        <div id="dadosErro" class="notice" hidden>Não foi possível carregar os dados geográficos agora.</div>
+
+        <h2>3 Pontos Críticos Mapeados</h2>
+        <div class="hotspots" id="hotspotList"></div>
+
+        <div class="count"><strong id="cnt">0</strong><span class="note" id="cntT"></span></div>
+
+        <h2>Camadas visíveis</h2>
+        <label class="layer"><span>Sinistros oficiais (DataPOA)</span><input type="checkbox" id="lSin" checked></label>
+        <label class="layer"><span>Zonas de pontos críticos</span><input type="checkbox" id="lCrit" checked></label>
+        <label class="layer"><span>Relatos aprovados</span><input type="checkbox" id="lRel" checked></label>
+        <label class="layer"><span>Somente atropelamentos</span><input type="checkbox" id="soAtrop"></label>
+
+        <h2>Legenda</h2>
+        <div class="leg">
+          <div><span class="sw" style="background:#dc2626"></span>Atropelamento</div>
+          <div><span class="sw" style="background:#2563eb"></span>Com ciclista</div>
+          <div><span class="sw" style="background:#64748b"></span>Outros</div>
+          <div><span class="sw" style="background:#0d9488"></span>Relato</div>
+        </div>
+
+        <details>
+          <summary>Filtrar por ano e período (afeta rota e mapa)</summary>
+          <h2 style="margin-top:12px">Ano</h2>
+          <div class="chips" id="anos"></div>
+          <h2>Período do dia</h2>
+          <div class="chips" id="pers"></div>
+        </details>
+
+        <details>
+          <summary>Sobre os dados</summary>
+          <p>Fonte: DataPOA, tabela de vítimas de acidentes (jan/2021 a set/2026). Registros possuem subnotificação; “menor risco” indica menor exposição relativa entre alternativas, nunca risco zero.</p>
+        </details>
+      </section>
+    </div>
+
+    <!-- Rodapé Fixo com CTA da Rota Ativa -->
+    <div class="sticky-cta" id="stickyFooter" hidden>
+      <button class="btn primary block" id="bIniciar" type="button">Iniciar navegação · Opção 1</button>
+    </div>
+  </aside>
+
+  <div class="mapwrap">
+    <div id="map" aria-label="Mapa"></div>
+
+    <div class="center-reticle" id="reticle" hidden>
+      <div class="reticle-bubble">Arraste o mapa para posicionar</div>
+      <div class="reticle-pin"></div>
+      <div class="reticle-dot"></div>
+    </div>
+
+    <div class="toast" id="toast" hidden>
+      <span id="toastTxt"></span>
+      <button id="toastOk" class="ok" type="button" hidden>Confirmar local</button>
+      <button id="toastX" type="button">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="nav-top" id="navTop" hidden>
+    <div class="nav-top-icone" id="navIcone">↑</div>
+    <div class="nav-top-txt">
+      <div class="nav-top-dist" id="navTopDist">—</div>
+      <div class="nav-top-instr" id="navTopInstr">Siga o trajeto</div>
+    </div>
+  </div>
+  <div class="nav-bottom" id="navBottom" hidden>
+    <div>
+      <div class="nav-tempo"><span id="navTempo">--</span> min</div>
+      <div class="nav-resumo" id="navResumo">--</div>
+    </div>
+    <button class="nav-sair" id="bSairNav" type="button" hidden>Sair</button>
+  </div>
+  <button class="nav-recentrar" id="bRecentrar" type="button" hidden>Centralizar</button>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module">
+import {
+  ESCOLA_PADRAO,
+  RAIO_COBERTURA_M,
+  CRIT_RAIO,
+  RISCO,
+  CATS,
+  dentroAreaEstudo,
+  distMetros,
+  avaliarPosicao,
+  temRetorno,
+  candidatas,
+  buildAvoidPolygons,
+  distRotaPonto,
+  construirPontosRisco,
+  risco,
+  rankear,
+  removerDominadas,
+  rodarDiagnosticoSensibilidade
+} from './risco.js';
+
+import {
+  getConfig,
+  rotasNativas,
+  rota,
+  rotaComInstrucoes,
+  fetchReverso,
+  buscarEnderecos,
+  carregarDadosLocais,
+  carregarRelatosAprovados,
+  enviarRelato,
+  confirmarRelato,
+  registrarContribuicaoEndereco
+} from './api.js';
+
+import {
+  $,
+  esc,
+  cap,
+  dataBR,
+  fmtKm,
+  fmtMin,
+  fmtDist,
+  COR,
+  corTipo,
+  corSin,
+  popupSin,
+  aplicarTemaUI,
+  initBottomSheet,
+  mostraStatus,
+  falar,
+  renderCategorias,
+  chipHTML
+} from './ui.js';
+
+const CFG = getConfig();
+const ESCOLA = CFG.ESCOLA || ESCOLA_PADRAO;
+const NOME_ESCOLA = 'Colégio Estadual Júlio de Castilhos';
+const PERFIS = { foot: 'foot-walking', bike: 'cycling-regular' };
+
+const S = {
+  aba: 'rota',
+  temaModo: 'auto',
+  temaEfetivo: 'light',
+  modo: null,
+  ajuste: null,
+  ajusteInfo: null,
+  A: null,
+  B: null,
+  mk: {},
+  rotas: [],
+  sel: 0,
+  mostrarDominadas: false,
+  reqId: 0,
+  timer: null,
+  cache: new Map(),
+  pts: [],
+  criticos: [],
+  relBase: [],
+  sin: [],
+  f: { anos: new Set(), pers: new Set() },
+  sug: { A: [], B: [] },
+  busca: { A: 0, B: 0 },
+  relPos: L.latLng(ESCOLA.lat, ESCOLA.lng),
+  relEndTxt: 'Entorno do Colégio Júlio de Castilhos',
+  cat: null,
+  perfil: PERFIS.foot,
+  nav: null,
+  navMarker: null,
+  wake: null,
+  ultimoRecalculo: 0
+};
+
+// ================= Inicialização do Mapa =================
+const map = L.map('map', { zoomControl: false, maxZoom: 20 }).setView([ESCOLA.lat, ESCOLA.lng], 16);
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 20,
+  maxNativeZoom: 19,
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+L.circleMarker([ESCOLA.lat, ESCOLA.lng], {
+  radius: 7,
+  color: '#ffffff',
+  weight: 2.5,
+  fillColor: '#0f172a',
+  fillOpacity: 1
+})
+  .bindTooltip(NOME_ESCOLA)
+  .addTo(map);
+
+const camadas = {
+  crit: L.layerGroup().addTo(map),
+  sin: L.layerGroup().addTo(map),
+  rel: L.layerGroup().addTo(map),
+  rota: L.layerGroup().addTo(map)
+};
+
+function aplicarTema(modo) {
+  S.temaModo = modo;
+  S.temaEfetivo = aplicarTemaUI(modo);
+  if (S.rotas.length) desenhar(false);
+}
+
+$('bTema').onclick = () => {
+  const ordem = ['auto', 'dark', 'light'];
+  const prox = ordem[(ordem.indexOf(S.temaModo) + 1) % ordem.length];
+  aplicarTema(prox);
+};
+
+const { setSheetState } = initBottomSheet($('sheet'), $('sheetHandle'));
+
+// ================= Seleção no Mapa & Toasts =================
+const MODO_TXT = {
+  A: 'Toque no mapa para marcar a origem',
+  B: 'Toque no mapa para marcar o destino'
+};
+
+function setModo(m) {
+  S.modo = m;
+  atualizaToast();
+  map.getContainer().style.cursor = m ? 'crosshair' : '';
+  if (m && window.innerWidth <= 820) setSheetState('peek');
+}
+
+function atualizaToast() {
+  const toast = $('toast');
+  const txt = $('toastTxt');
+  const okBtn = $('toastOk');
+  const xBtn = $('toastX');
+
+  if (S.ajuste) {
+    toast.hidden = false;
+    txt.textContent = 'Ajuste o pino até a entrada do imóvel';
+    okBtn.hidden = false;
+    okBtn.onclick = confirmarAjuste;
+    xBtn.textContent = 'Cancelar';
+    xBtn.onclick = cancelarAjuste;
+  } else if (S.modo) {
+    toast.hidden = false;
+    txt.textContent = MODO_TXT[S.modo];
+    okBtn.hidden = true;
+    xBtn.textContent = 'Cancelar';
+    xBtn.onclick = () => setModo(null);
+  } else {
+    toast.hidden = true;
+  }
+}
+
+document.addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'bIniciar') iniciarNavegacao();
+  else if (id === 'bSairNav') pararNavegacao(false);
+  else if (id === 'bRecentrar') recentrar();
+  else if (id === 'mFoot') setPerfil('foot');
+  else if (id === 'mBike') setPerfil('bike');
+});
+
+function setPerfil(p) {
+  S.perfil = PERFIS[p];
+  $('mFoot').setAttribute('aria-pressed', p === 'foot');
+  $('mBike').setAttribute('aria-pressed', p === 'bike');
+  if (S.A && S.B) agenda();
+}
+
+map.on('dragstart', () => {
+  if (S.nav) {
+    S.nav.follow = false;
+    $('bRecentrar').hidden = false;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.modo) setModo(null);
+});
+
+map.on('click', e => {
+  if (S.ajuste) {
+    setPonto(S.ajuste, e.latlng, $('in' + S.ajuste).value);
+    atualizaToast();
+    return;
+  }
+  if (S.modo === 'A' || S.modo === 'B') {
+    const k = S.modo;
+    setPonto(k, e.latlng);
+    setModo(k === 'A' && !S.B ? 'B' : null);
+    if (window.innerWidth <= 820 && !S.modo) setSheetState('');
+    agenda();
+  }
+});
+
+// ================= Origem, Destino & Autocompletar =================
+function setPonto(k, ll, rotulo) {
+  S.semNumero = { ...(S.semNumero || {}), [k]: false };
+  S[k] = L.latLng(ll.lat, ll.lng);
+  if (S.mk[k]) {
+    S.mk[k].setLatLng(S[k]);
+  } else {
+    S.mk[k] = L.marker(S[k], {
+      draggable: true,
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="pinAB${k === 'B' ? ' b' : ''}">${k}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      })
+    }).addTo(map);
+    S.mk[k].on('dragend', e => {
+      S[k] = e.target.getLatLng();
+      reversoPonto(k, S[k]);
+      if (!S.rotas.length) painelRotas();
+      if (S.ajuste !== k) agenda();
+    });
+  }
+  if (rotulo) $('in' + k).value = rotulo;
+  else reversoPonto(k, S[k]);
+  if (!S.rotas.length) painelRotas();
+}
+
+async function reversoPonto(k, p) {
+  const campo = $('in' + k);
+  campo.value = 'Localizando endereço…';
+  const end = await fetchReverso(p.lat, p.lng);
+  if (S[k] && S[k].lat === p.lat && S[k].lng === p.lng) {
+    campo.value = end || 'Ponto marcado no mapa';
+  }
+}
+
+function ligarBusca(k) {
+  const campo = $('in' + k);
+  const lista = $('sg' + k);
+  let t;
+  campo.addEventListener('input', () => {
+    clearTimeout(t);
+    const q = campo.value.trim();
+    if (q.length < 3) {
+      lista.hidden = true;
+      return;
+    }
+    t = setTimeout(() => buscar(k, q), 260);
+  });
+  campo.addEventListener('keydown', e => {
+    if (e.key === 'Escape') lista.hidden = true;
+    if (e.key === 'Enter' && S.sug[k].length) {
+      e.preventDefault();
+      escolher(k, 0);
+    }
+  });
+  campo.addEventListener('blur', () => setTimeout(() => (lista.hidden = true), 220));
+  campo.addEventListener('focus', () => {
+    if (S.sug[k].length) lista.hidden = false;
+    else if (campo.value.trim().length >= 3) buscar(k, campo.value.trim());
+  });
+}
+
+async function buscar(k, q) {
+  const lista = $('sg' + k);
+  const id = ++S.busca[k];
+  try {
+    const unicos = await buscarEnderecos(q, ESCOLA, CFG.ORS_KEY);
+    if (id !== S.busca[k]) return;
+    S.sug[k] = unicos;
+    lista.innerHTML = S.sug[k].length
+      ? S.sug[k]
+          .map(
+            (it, i) =>
+              `<li data-i="${i}"><strong>${esc(it.titulo)}</strong><small>${esc(it.sub)}</small></li>`
+          )
+          .join('')
+      : '<li class="info">Nenhum endereço encontrado em Porto Alegre</li>';
+    lista.querySelectorAll('li[data-i]').forEach(
+      li =>
+        (li.onmousedown = e => {
+          e.preventDefault();
+          escolher(k, +li.dataset.i);
+        })
+    );
+    lista.hidden = false;
+  } catch (e) {
+    lista.innerHTML = '<li class="info">Não foi possível pesquisar agora.</li>';
+    lista.hidden = false;
+  }
+}
+
+function escolher(k, i) {
+  const it = S.sug[k][i];
+  if (!it) return;
+  $('sg' + k).hidden = true;
+  setPonto(k, it, it.label);
+  S.semNumero = { ...(S.semNumero || {}), [k]: !it.exato };
+  if (!it.exato) {
+    S.ajusteInfo = it.pedido
+      ? { rua: it.rua, pedido: it.pedido, bairro: it.bairro, fonte: it.fonte }
+      : null;
+    iniciarAjuste(k);
+    return;
+  }
+  map.setView([it.lat, it.lng], Math.max(map.getZoom(), 17));
+  agenda();
+}
+
+function iniciarAjuste(k) {
+  S.ajuste = k;
+  limparRotas();
+  if (window.innerWidth <= 820) setSheetState('peek');
+  map.setView([S[k].lat, S[k].lng], Math.max(map.getZoom(), 18));
+  atualizaToast();
+}
+
+function confirmarAjuste() {
+  const k = S.ajuste;
+  if (!k) return;
+  S.ajuste = null;
+  S.semNumero = { ...(S.semNumero || {}), [k]: false };
+  const info = S.ajusteInfo;
+  S.ajusteInfo = null;
+  if (info) registrarContribuicaoEndereco(info, S[k], CFG);
+  if (window.innerWidth <= 820) setSheetState('');
+  atualizaToast();
+  agenda();
+}
+
+function cancelarAjuste() {
+  S.ajuste = null;
+  S.ajusteInfo = null;
+  atualizaToast();
+}
+
+// ================= Navegação Guiada =================
+async function manterTela(ligar) {
+  try {
+    if (ligar && 'wakeLock' in navigator) S.wake = await navigator.wakeLock.request('screen');
+    else if (!ligar && S.wake) {
+      await S.wake.release();
+      S.wake = null;
+    }
+  } catch (e) {}
+}
+
+async function iniciarNavegacao() {
+  if (S.nav) return;
+  const r = S.rotas[S.sel];
+  if (!r || !CFG.ORS_KEY) return;
+  if (!('geolocation' in navigator)) {
+    return mostraStatus('Seu navegador não informa a localização.', 'aviso');
+  }
+  falar('Navegação iniciada.');
+
+  const { geo, passos } = await rotaComInstrucoes(r.coords, S.perfil, CFG.ORS_KEY);
+
+  const criticos = S.criticos
+    .map(c => {
+      const p = avaliarPosicao(
+        { geo, passos: [], criticos: [], anunciados: new Set() },
+        c.lon,
+        c.lat
+      );
+      return p.offset <= CRIT_RAIO + 15 ? { nome: c.nome, along: geo.total - p.restante } : null;
+    })
+    .filter(Boolean);
+
+  S.nav = {
+    geo,
+    passos,
+    criticos,
+    anunciados: new Set(),
+    watch: null,
+    dur: r.dur,
+    follow: true,
+    alertaAte: 0
+  };
+  await manterTela(true);
+  S.nav.watch = navigator.geolocation.watchPosition(
+    onPosicao,
+    err => {
+      $('navTopInstr').textContent = 'Erro de GPS: ' + err.message;
+      $('navResumo').textContent = 'Verifique a permissão de localização';
+    },
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
+  );
+
+  iniciarNavUI();
+  $('formRota').hidden = true;
+  $('stickyFooter').hidden = true;
+  if (window.innerWidth <= 820) setSheetState('peek');
+  $('navTopInstr').textContent = passos.length
+    ? 'Siga o trajeto em destaque'
+    : 'Navegação com alertas de ponto crítico';
+  $('navResumo').textContent = 'Obtendo posição GPS…';
+}
+
+function onPosicao(pos) {
+  if (!S.nav) return;
+  const lat = pos.coords.latitude;
+  const lon = pos.coords.longitude;
+  const a = avaliarPosicao(S.nav, lon, lat);
+
+  if (!S.navMarker) {
+    S.navMarker = L.circleMarker([lat, lon], {
+      radius: 8,
+      color: '#fff',
+      weight: 3,
+      fillColor: '#2563eb',
+      fillOpacity: 1
+    }).addTo(map);
+  } else {
+    S.navMarker.setLatLng([lat, lon]);
+  }
+  if (S.nav.follow) map.panTo([lat, lon]);
+
+  const eventosOrdenados = [...a.eventos].sort(
+    (x, y) => (x.tipo === 'critico' ? 1 : 0) - (y.tipo === 'critico' ? 1 : 0)
+  );
+  eventosOrdenados.forEach(ev => {
+    const ehCritico = ev.tipo === 'critico';
+    falar(ev.texto, ehCritico);
+    if (ehCritico) S.nav.alertaAte = Date.now() + 8000;
+    if (ev.tipo === 'chegada') pararNavegacao(true);
+  });
+  if (!S.nav) return;
+
+  if (a.offset > 60 && Date.now() - S.ultimoRecalculo > 12000) {
+    S.ultimoRecalculo = Date.now();
+    $('navTopInstr').textContent = 'Fora do trajeto · Recalculando rota segura…';
+    falar('Recalculando trajeto.');
+    setPonto('A', { lat, lng: lon }, 'Posição atual');
+    pararNavegacao(false);
+    calcular();
+    return;
+  }
+
+  atualizaNavUI(a);
+}
+
+const SETAS = {
+  0: '↰',
+  1: '↱',
+  2: '↱',
+  3: '↰',
+  4: '↗',
+  5: '↖',
+  6: '↑',
+  7: '⟳',
+  8: '⟲',
+  9: '↶',
+  10: '⚑',
+  11: '↑',
+  12: '↰',
+  13: '↱'
+};
+
+function iniciarNavUI() {
+  document.body.classList.add('nav-on');
+  $('navTop').hidden = false;
+  $('navBottom').hidden = false;
+  $('bSairNav').hidden = false;
+  $('bRecentrar').hidden = true;
+  if (map.getZoom() < 17) map.setZoom(17);
+}
+
+function atualizaNavUI(a) {
+  if (!S.nav) return;
+  const alerta = S.nav.alertaAte && Date.now() < S.nav.alertaAte;
+  const prox = a.proximo;
+  $('navTop').classList.toggle('alerta', !!alerta);
+  $('navIcone').textContent = prox ? SETAS[prox.tipo] || '↑' : '↑';
+  $('navTopDist').textContent = fmtDist(prox ? prox.dist : a.restante);
+  $('navTopInstr').textContent = alerta
+    ? 'Atenção: ponto crítico à frente'
+    : prox
+    ? prox.texto
+    : 'Siga o trajeto';
+  const frac = S.nav.geo.total ? a.restante / S.nav.geo.total : 0;
+  const min = Math.max(1, Math.round(((S.nav.dur || 0) * frac) / 60));
+  const chegada = new Date(Date.now() + min * 60000).toTimeString().slice(0, 5);
+  $('navTempo').textContent = min;
+  $('navResumo').textContent = `${fmtDist(a.restante)} · chegada ${chegada}`;
+}
+
+function recentrar() {
+  if (!S.nav) return;
+  S.nav.follow = true;
+  $('bRecentrar').hidden = true;
+  if (S.navMarker) map.panTo(S.navMarker.getLatLng());
+}
+
+function pararNavegacao(chegou) {
+  if (!S.nav) return;
+  navigator.geolocation.clearWatch(S.nav.watch);
+  manterTela(false);
+  if (S.navMarker) {
+    map.removeLayer(S.navMarker);
+    S.navMarker = null;
+  }
+  S.nav = null;
+  document.body.classList.remove('nav-on');
+  $('navTop').hidden = true;
+  $('navBottom').hidden = true;
+  $('bSairNav').hidden = true;
+  $('bRecentrar').hidden = true;
+  $('formRota').hidden = false;
+  painelRotas();
+  if (chegou) mostraStatus('Você chegou ao destino.');
+}
+
+// ================= Orquestração de Rotas & Cache =================
+function agenda() {
+  clearTimeout(S.timer);
+  S.timer = setTimeout(calcular, 320);
+}
+
+async function calcular() {
+  if (S.nav) pararNavegacao(false);
+  if (!S.A || !S.B) {
+    limparRotas();
+    return;
+  }
+  if (!CFG.ORS_KEY) {
+    mostraStatus('Falta preencher ORS_KEY no config.js.', 'aviso');
+    return;
+  }
+
+  const cacheKey = `${S.perfil}|${S.A.lat.toFixed(5)},${S.A.lng.toFixed(5)}->${S.B.lat.toFixed(5)},${S.B.lng.toFixed(5)}`;
+  const id = ++S.reqId;
+  mostraStatus('Analisando trajetos e registros de risco…');
+
+  let ok = [];
+  let tentativas = 0;
+
+  if (S.cache.has(cacheKey)) {
+    const cached = S.cache.get(cacheKey);
+    ok = cached.rotas.map(r => ({ ...r }));
+    tentativas = cached.tentativas;
+  } else {
+    let erroFatal = null;
+    try {
+      tentativas++;
+      ok = await rotasNativas(S.A, S.B, S.perfil, CFG.ORS_KEY);
+    } catch (e) {
+      erroFatal = e;
+      try {
+        tentativas++;
+        ok = [await rota([S.A, S.B], S.perfil, null, CFG.ORS_KEY)];
+        erroFatal = null;
+      } catch (e2) {
+        erroFatal = e2;
+      }
+    }
+    if (id !== S.reqId) return;
+
+    if (!ok.length) {
+      limparRotas();
+      mostraStatus(
+        String(erroFatal?.message || '').includes('401')
+          ? 'Chave do OpenRouteService recusada. Confira config.js.'
+          : 'Não encontrei caminho entre esses pontos.',
+        'aviso'
+      );
+      return;
+    }
+
+    const inicial = ok
+      .map(r => Object.assign({}, r, risco(r.coords, r.dist, S.pts)))
+      .sort((a, b) => a.dist - b.dist);
+    const precisaDesvio = inicial[0].hits.length > 0;
+    const tarefas = [];
+
+    if (precisaDesvio) {
+      const topHits = [...inicial[0].hits].sort((a, b) => b.w - a.w);
+      const polyHits = buildAvoidPolygons(topHits, S.A, S.B, 2);
+      if (polyHits) tarefas.push(rota([S.A, S.B], S.perfil, { avoid_polygons: polyHits }, CFG.ORS_KEY));
+
+      if (S.criticos.length) {
+        const polyCrit = buildAvoidPolygons(
+          [...S.criticos].sort((a, b) => b.n - a.n),
+          S.A,
+          S.B,
+          3
+        );
+        if (polyCrit) tarefas.push(rota([S.A, S.B], S.perfil, { avoid_polygons: polyCrit }, CFG.ORS_KEY));
+      }
+
+      candidatas(S.A, S.B)
+        .slice(0, 4)
+        .forEach(v => tarefas.push(rota([S.A, v, S.B], S.perfil, null, CFG.ORS_KEY)));
+    }
+
+    tentativas += tarefas.length;
+    if (tarefas.length) {
+      const extras = await Promise.allSettled(tarefas);
+      if (id !== S.reqId) return;
+      extras.forEach(x => {
+        if (x.status === 'fulfilled' && !temRetorno(x.value.coords)) ok.push(x.value);
+      });
+    }
+    S.cache.set(cacheKey, { rotas: ok.map(r => ({ ...r })), tentativas });
+  }
+
+  const semRetorno = ok.filter(r => !temRetorno(r.coords));
+  const base = semRetorno.length ? semRetorno : ok;
+  const menorDist = Math.min(...base.map(r => r.dist));
+  const dentro = base.filter(r => r.dist <= menorDist * 1.35);
+  const cand = dentro.length ? dentro : base;
+
+  const distintas = rankear(cand, S.pts, RISCO);
+  const naoDom = removerDominadas(distintas);
+  distintas.forEach(r => {
+    r.dominada = !naoDom.includes(r);
+    r.criticos = S.criticos
+      .filter(c => distRotaPonto(r.coords, c.lat, c.lon) < CRIT_RAIO)
+      .map(c => c.nome);
+  });
+
+  S.funil = {
+    tentativas,
+    recebidas: ok.length,
+    semVolta: base.length,
+    noLimite: cand.length,
+    distintas: distintas.length,
+    finais: naoDom.length
+  };
+  S.cand = cand;
+  S.rotas = distintas;
+  S.sel = 0;
+  S.mostrarDominadas = false;
+  mostraStatus('');
+  desenhar(true);
+}
+
+function limparRotas() {
+  S.rotas = [];
+  camadas.rota.clearLayers();
+  $('stickyFooter').hidden = true;
+  painelRotas();
+}
+
+function desenhar(ajustar) {
+  camadas.rota.clearLayers();
+  if (!S.rotas.length) return;
+  const ll = r => r.coords.map(([lo, la]) => [la, lo]);
+  const rotaColor = S.temaEfetivo === 'dark' ? COR.rotaDark : COR.rota;
+
+  S.rotas.forEach((r, i) => {
+    if (i === S.sel) return;
+    L.polyline(ll(r), {
+      color: COR.alt,
+      weight: 5,
+      opacity: 0.7,
+      dashArray: '3 8',
+      lineCap: 'round'
+    })
+      .on('click', () => selecionar(i))
+      .addTo(camadas.rota);
+  });
+
+  const sel = S.rotas[S.sel];
+  L.polyline(ll(sel), {
+    color: rotaColor,
+    weight: 6.5,
+    opacity: 0.96,
+    lineCap: 'round'
+  }).addTo(camadas.rota);
+
+  sel.hits.forEach(h =>
+    L.circleMarker([h.lat, h.lon], {
+      radius: 5.5,
+      color: '#fff',
+      weight: 1.5,
+      fillColor: corTipo(h.tipo),
+      fillOpacity: 1
+    })
+      .bindTooltip(esc(h.txt))
+      .addTo(camadas.rota)
+  );
+
+  if (ajustar) map.fitBounds(L.latLngBounds(ll(sel)).pad(0.25));
+  painelRotas();
+}
+
+function selecionar(i) {
+  S.sel = i;
+  desenhar(false);
+}
+
+function pontosForaCobertura() {
+  const fora = [];
+  if (S.A && distMetros(S.A.lat, S.A.lng, ESCOLA.lat, ESCOLA.lng) > RAIO_COBERTURA_M) fora.push('origem');
+  if (S.B && distMetros(S.B.lat, S.B.lng, ESCOLA.lat, ESCOLA.lng) > RAIO_COBERTURA_M) fora.push('destino');
+  return fora;
+}
+
+function painelRotas() {
+  const box = $('resultado');
+  const pts = $('pontos');
+  const footer = $('stickyFooter');
+  const sn = S.semNumero || {};
+  const avisoNum =
+    sn.A || sn.B
+      ? `<div class="notice">${sn.A ? 'Origem' : 'Destino'} aproximada: arraste o pino no mapa se necessário.</div>`
+      : '';
+  const fora = pontosForaCobertura();
+  const avisoCobertura = fora.length
+    ? `<div class="notice">Ponto (${esc(fora.join(' e '))}) a mais de 2,5 km do colégio: fora da área mapeada pelos dados de sinistros do DataPOA.</div>`
+    : '';
+
+  if (!S.rotas.length) {
+    box.innerHTML = `${avisoNum}${avisoCobertura}`;
+    pts.innerHTML = '';
+    footer.hidden = true;
+    return;
+  }
+
+  footer.hidden = !!S.nav;
+  $('bIniciar').textContent = `Iniciar navegação · Opção ${S.sel + 1}`;
+
+  const best = S.rotas[0];
+  const mesmoTrecho =
+    S.rotas.length > 1 &&
+    best.criticos.length > 0 &&
+    S.rotas.every(r => r.criticos.join('|') === best.criticos.join('|'));
+
+  const avisoBike =
+    S.perfil === PERFIS.bike
+      ? '<div class="notice">Modo bicicleta: exposição calculada sobre a base de pedestres e ciclistas.</div>'
+      : '';
+  const avisoTrecho = mesmoTrecho
+    ? `<div class="notice">Todas as alternativas cruzam <strong>${esc(best.criticos.join(', '))}</strong>. Redobre a atenção na travessia.</div>`
+    : '';
+
+  const visiveis = S.mostrarDominadas ? S.rotas : S.rotas.filter(r => !r.dominada);
+  const ocultasCount = S.rotas.length - visiveis.length;
+  const maxScore = Math.max(...S.rotas.map(r => r.total), 1);
+  const sinal = n => (n > 0 ? '+' : '') + n;
+
+  const cards = visiveis
+    .map(r => {
+      const idx = S.rotas.indexOf(r);
+      const pct = Math.min(100, Math.max(12, Math.round((r.total / maxScore) * 100)));
+      const barColor = r.criticos.length
+        ? COR.crit
+        : S.temaEfetivo === 'dark'
+        ? COR.rotaDark
+        : COR.rota;
+      const badge =
+        idx === 0
+          ? r.criticos.length
+            ? '<span class="badge warn">Cruzamento crítico</span>'
+            : '<span class="badge">Menor exposição</span>'
+          : r.dominada
+          ? '<span class="badge neutral">Mais longa</span>'
+          : '<span class="badge neutral">Alternativa</span>';
+
+      const nota =
+        idx === 0
+          ? r.criticos.length
+            ? 'Passa por ' + esc(r.criticos.join(', '))
+            : 'Evita pontos críticos mapeados'
+          : `${sinal(r.hits.length - best.hits.length)} registro(s) · ${sinal(Math.round(r.dist - best.dist))} m vs. Opção 1`;
+
+      return `<button class="route" data-i="${idx}" aria-pressed="${idx === S.sel}">
+      <div class="top"><span class="name">Opção ${idx + 1}</span>${badge}</div>
+      <div class="meta">${fmtKm(r.dist)} · ${fmtMin(r.dur)} · ${r.hits.length} registro(s) no entorno</div>
+      <div class="exp-bar"><span style="width:${pct}%;background:${barColor}"></span></div>
+      <div class="note">${nota}</div>
+    </button>`;
+    })
+    .join('');
+
+  const toggleDomBtn =
+    ocultasCount > 0
+      ? `<button class="btn ghost" id="bToggleDom" type="button" style="width:100%;font-size:12px">Ver outras ${ocultasCount} opções menos vantajosas</button>`
+      : '';
+
+  box.innerHTML = `${avisoNum}${avisoCobertura}<h2>Trajetos recomendados</h2>${avisoBike}${avisoTrecho}${cards}${toggleDomBtn}`;
+  box.querySelectorAll('.route').forEach(b => (b.onclick = () => selecionar(+b.dataset.i)));
+  if ($('bToggleDom')) {
+    $('bToggleDom').onclick = () => {
+      S.mostrarDominadas = true;
+      painelRotas();
+    };
+  }
+
+  const sel = S.rotas[S.sel];
+  const lista = [...sel.hits].sort((a, b) => b.w - a.w).slice(0, 6);
+  const gmaps = `https://www.google.com/maps/dir/?api=1&origin=${S.A.lat},${S.A.lng}&destination=${S.B.lat},${S.B.lng}&travelmode=walking`;
+
+  pts.innerHTML = `<h2>Registros perto da Opção ${S.sel + 1}</h2>
+    <ul class="warn">${
+      lista.length
+        ? lista
+            .map(
+              h => `<li><span class="dot" style="background:${corTipo(h.tipo)}"></span>
+          <span>${esc(h.txt)}<br><span class="note">a ${Math.round(h.d)} m do trajeto</span></span></li>`
+            )
+            .join('')
+        : '<li class="note">Nenhum sinistro ou relato próximo deste trajeto.</li>'
+    }</ul>
+    <p class="note" style="margin-top:12px"><a href="${gmaps}" target="_blank" rel="noopener">Abrir rota padrão no Google Maps</a></p>`;
+}
+
+$('bGeo').onclick = () => {
+  if (!navigator.geolocation) {
+    return mostraStatus('Seu navegador não informa a localização.', 'aviso');
+  }
+  mostraStatus('Obtendo sua posição…');
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      setPonto('A', { lat: p.coords.latitude, lng: p.coords.longitude });
+      map.panTo(S.A);
+      agenda();
+    },
+    () => mostraStatus('Não consegui acessar seu GPS. Marque a origem no mapa.', 'aviso'),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+};
+
+$('bEscola').onclick = () => {
+  setPonto('B', ESCOLA, NOME_ESCOLA);
+  map.panTo([ESCOLA.lat, ESCOLA.lng]);
+  if (!S.A) setModo('A');
+  agenda();
+};
+
+$('bMapA').onclick = () => setModo('A');
+$('bMapB').onclick = () => setModo('B');
+
+$('bTroca').onclick = () => {
+  if (!S.A || !S.B) return;
+  const a = S.A;
+  const b = S.B;
+  const la = $('inA').value;
+  const lb = $('inB').value;
+  setPonto('A', b, lb);
+  setPonto('B', a, la);
+  agenda();
+};
+
+$('bLimpa').onclick = () => {
+  ['A', 'B'].forEach(k => {
+    if (S.mk[k]) {
+      map.removeLayer(S.mk[k]);
+      delete S.mk[k];
+    }
+    S[k] = null;
+    $('in' + k).value = '';
+    if (S.ajuste === k) S.ajuste = null;
+    S.semNumero = { ...(S.semNumero || {}), [k]: false };
+  });
+  limparRotas();
+  mostraStatus('Defina origem e destino para calcular o trajeto de menor exposição.');
+  setModo(null);
+};
+
+// ================= Aba Relatar (Mira Central Fixa + Proteção Geográfica) =================
+let relRevTimer;
+function pontoDaMira() {
+  const r = $('reticle').getBoundingClientRect();
+  const m = map.getContainer().getBoundingClientRect();
+  const ponto = L.point(r.left + r.width / 2 - m.left, r.bottom - m.top);
+  return map.containerPointToLatLng(ponto);
+}
+
+function atualizarCentroRelato() {
+  if (S.aba !== 'relatar') return;
+  const center = pontoDaMira();
+  S.relPos = center;
+  const chave =
+    `${center.lat.toFixed(5)},${center.lng.toFixed(5)}` +
+    (S.gpsPrecisao ? ` · GPS ±${S.gpsPrecisao} m` : '');
+  S.relChave = chave;
+  $('relEndSub').textContent = chave;
+  $('relEndTitulo').textContent = 'Localizando endereço…';
+  clearTimeout(relRevTimer);
+  relRevTimer = setTimeout(async () => {
+    const end = await fetchReverso(center.lat, center.lng);
+    if (S.relChave !== chave || S.aba !== 'relatar') return;
+    S.relEndTxt = end || null;
+    $('relEndTitulo').textContent = end ? `${end} (aproximado)` : 'Endereço não identificado';
+  }, 350);
+  checarEnvio();
+}
+
+map.on('movestart', () => {
+  S.gpsPrecisao = null;
+  if (S.aba === 'relatar') $('reticle').classList.add('dragging');
+});
+map.on('moveend', () => {
+  $('reticle').classList.remove('dragging');
+  if (S.aba === 'relatar') atualizarCentroRelato();
+});
+
+$('bRelGeo').onclick = () => {
+  if (!navigator.geolocation) return;
+  const btn = $('bRelGeo');
+  const rotulo = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Buscando GPS…';
+  let melhor = null;
+  let feito = false;
+  let id = null;
+  const fim = () => {
+    if (feito) return;
+    feito = true;
+    navigator.geolocation.clearWatch(id);
+    btn.disabled = false;
+    btn.textContent = rotulo;
+    if (melhor) {
+      S.gpsPrecisao = Math.round(melhor.coords.accuracy);
+      map.setView([melhor.coords.latitude, melhor.coords.longitude], 19);
+      atualizarCentroRelato();
+    } else {
+      $('relMsg').textContent = 'Não consegui obter sua posição. Mova o mapa até o local.';
+    }
+  };
+  id = navigator.geolocation.watchPosition(
+    p => {
+      if (!melhor || p.coords.accuracy < melhor.coords.accuracy) melhor = p;
+      if (p.coords.accuracy <= 15) fim();
+    },
+    fim,
+    { enableHighAccuracy: true, maximumAge: 0 }
+  );
+  setTimeout(fim, 8000);
+};
+
+function checarEnvio() {
+  $('bEnviar').disabled = !(S.relPos && S.cat && CFG.SUPABASE_URL);
+}
+
+$('desc').oninput = e => {
+  $('cont').textContent = `${e.target.value.length}/300`;
+};
+
+renderCategorias($('cats'), cat => {
+  S.cat = cat;
+  checarEnvio();
+});
+
+$('bEnviar').onclick = async () => {
+  const m = $('relMsg');
+  if (!S.relPos || !S.cat) return;
+
+  if (!dentroAreaEstudo(S.relPos.lat, S.relPos.lng)) {
+    m.textContent = 'O ponto marcado está fora da área de cobertura do estudo em Porto Alegre.';
+    return;
+  }
+
+  if (Date.now() - (+localStorage.getItem('ultimoRelato') || 0) < 30000) {
+    m.textContent = 'Aguarde 30 segundos antes de enviar outro relato.';
+    return;
+  }
+
+  $('bEnviar').disabled = true;
+  m.textContent = 'Enviando relato…';
+  try {
+    await enviarRelato(
+      {
+        lat: S.relPos.lat,
+        lon: S.relPos.lng,
+        categoria: S.cat,
+        descricao: $('desc').value
+      },
+      CFG
+    );
+    localStorage.setItem('ultimoRelato', Date.now());
+    S.cat = null;
+    document.querySelectorAll('.cat').forEach(x => x.setAttribute('aria-checked', 'false'));
+    $('desc').value = '';
+    $('cont').textContent = '0/300';
+    $('bEnviar').textContent = 'Relato enviado ✓';
+    m.textContent =
+      'Obrigado! Seu relato foi enviado e aguarda moderação. Ele aparece no mapa depois de aprovado.';
+    setTimeout(() => {
+      $('bEnviar').textContent = 'Enviar relato para moderação';
+    }, 5000);
+  } catch (e) {
+    m.textContent = 'Não foi possível enviar agora. Verifique sua conexão ou se o ponto está na área permitida.';
+  }
+  checarEnvio();
+};
+
+const clienteId = () => {
+  let c = localStorage.getItem('cliente');
+  if (!c) {
+    c = crypto.randomUUID();
+    localStorage.setItem('cliente', c);
+  }
+  return c;
+};
+
+async function confirmarRelatoExistente(btn) {
+  btn.disabled = true;
+  try {
+    const r = await confirmarRelato(btn.dataset.id, clienteId(), CFG);
+    btn.textContent = r.ok
+      ? 'Confirmado, obrigado'
+      : r.status === 409
+      ? 'Você já confirmou'
+      : 'Erro ao confirmar';
+    if (!r.ok && r.status !== 409) btn.disabled = false;
+  } catch (e) {
+    btn.textContent = 'Erro ao confirmar';
+    btn.disabled = false;
+  }
+}
+
+async function carregarRelatos() {
+  if (!CFG.SUPABASE_URL) {
+    $('relAviso').textContent =
+      'Relatos desativados: preencha SUPABASE_URL e SUPABASE_KEY no config.js.';
+    $('relAviso').hidden = false;
+    return;
+  }
+  try {
+    const dados = await carregarRelatosAprovados(CFG);
+    S.relBase = dados;
+    camadas.rel.clearLayers();
+    dados.forEach(x => {
+      const nome = CATS[x.categoria] || x.categoria;
+      L.circleMarker([x.lat, x.lon], {
+        radius: 7,
+        color: '#fff',
+        weight: 1.5,
+        fillColor: COR.rel,
+        fillOpacity: 0.95
+      })
+        .bindPopup(
+          `<div class="pop"><strong>${esc(nome)}</strong>
+          ${x.descricao ? `<div>${esc(x.descricao)}</div>` : ''}
+          <div class="note">${dataBR(x.criado_em.slice(0, 10))} · ${x.confirmacoes || 0} confirmação(ões)</div>
+          <button class="btn conf" data-id="${esc(x.id)}">Também vi isso</button></div>`
+        )
+        .on('popupopen', e => {
+          const b = e.popup.getElement().querySelector('.conf');
+          if (b) b.onclick = () => confirmarRelatoExistente(b);
+        })
+        .addTo(camadas.rel);
+    });
+    S.pts = construirPontosRisco(S.sin, S.relBase);
+    if (S.rotas.length) agenda();
+  } catch (e) {
+    $('relAviso').textContent = 'Não consegui carregar os relatos aprovados agora.';
+    $('relAviso').hidden = false;
+  }
+}
+
+// ================= Sinistros, Filtros & Pontos Críticos =================
+function sinistroVisivel(p) {
+  const soAt = $('soAtrop')?.checked;
+  return (
+    S.f.anos.has(String(p.ano)) &&
+    S.f.pers.has(p.periodo || 'NÃO INFORMADO') &&
+    (!soAt || p.tipo === 'ATROPELAMENTO')
+  );
+}
+
+function renderSin() {
+  camadas.sin.clearLayers();
+  const vis = S.sin.filter(f => sinistroVisivel(f.properties));
+  const grupos = {};
+  vis.forEach(f => {
+    const k = f.geometry.coordinates.join();
+    (grupos[k] ||= []).push(f);
+  });
+  Object.values(grupos).forEach(g =>
+    g.forEach((f, i) => {
+      let [lo, la] = f.geometry.coordinates;
+      if (g.length > 1) {
+        const a = (2 * Math.PI * i) / g.length;
+        la += 0.00006 * Math.sin(a);
+        lo += 0.00006 * Math.cos(a);
+      }
+      L.circleMarker([la, lo], {
+        radius: 7,
+        color: '#fff',
+        weight: 1.5,
+        fillColor: corSin(f.properties),
+        fillOpacity: 0.95
+      })
+        .bindPopup(popupSin(f.properties))
+        .addTo(camadas.sin);
+    })
+  );
+  $('cnt').textContent = vis.length;
+  $('cntT').textContent = `de ${S.sin.length} sinistros filtrados`;
+}
+
+function ligarChips(id, grupo) {
+  $(id).onclick = e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const set = S.f[grupo];
+    const v = b.dataset.v;
+    set.has(v) ? set.delete(v) : set.add(v);
+    b.setAttribute('aria-pressed', set.has(v));
+    renderSin();
+  };
+}
+
+function iniciar(sData, pData) {
+  S.sin = sData.features;
+
+  S.criticos = pData.features.map(f => {
+    const [lo, la] = f.geometry.coordinates;
+    const p = f.properties;
+    L.circle([la, lo], {
+      radius: CRIT_RAIO,
+      color: COR.crit,
+      weight: 1.5,
+      dashArray: '4 4',
+      fillColor: COR.crit,
+      fillOpacity: 0.1
+    })
+      .bindTooltip(`${esc(p.nome)} · ${p.n_sinistros} sinistros`)
+      .addTo(camadas.crit);
+    return { id: p.id, lat: la, lon: lo, nome: p.nome, n: p.n_sinistros, atrop: p.n_atropelamentos };
+  });
+
+  $('hotspotList').innerHTML = S.criticos
+    .map(
+      c => `
+    <button class="hotspot-card" type="button" data-lat="${c.lat}" data-lon="${c.lon}">
+      <div>
+        <strong>${esc(c.nome)}</strong>
+        <small>${c.n} sinistros (${c.atrop} atropelamentos)</small>
+      </div>
+      <span class="badge warn">Focar</span>
+    </button>
+  `
+    )
+    .join('');
+
+  $('hotspotList')
+    .querySelectorAll('.hotspot-card')
+    .forEach(btn => {
+      btn.onclick = () => {
+        map.setView([+btn.dataset.lat, +btn.dataset.lon], 18);
+        if (window.innerWidth <= 820) setSheetState('peek');
+      };
+    });
+
+  const anos = [...new Set(S.sin.map(f => f.properties.ano))].sort();
+  const ordem = ['MANHÃ', 'TARDE', 'NOITE', 'MADRUGADA', 'NÃO INFORMADO'];
+  const pers = ordem.filter(x => S.sin.some(f => (f.properties.periodo || 'NÃO INFORMADO') === x));
+  S.f.anos = new Set(anos.map(String));
+  S.f.pers = new Set(pers);
+  $('anos').innerHTML = anos.map(a => chipHTML(String(a), a, 'anos')).join('');
+  $('pers').innerHTML = pers.map(x => chipHTML(x, cap(x), 'pers')).join('');
+  ligarChips('anos', 'anos');
+  ligarChips('pers', 'pers');
+  $('soAtrop').onchange = renderSin;
+
+  $('lSin').onchange = e => (e.target.checked ? map.addLayer(camadas.sin) : map.removeLayer(camadas.sin));
+  $('lCrit').onchange = e => (e.target.checked ? map.addLayer(camadas.crit) : map.removeLayer(camadas.crit));
+  $('lRel').onchange = e => (e.target.checked ? map.addLayer(camadas.rel) : map.removeLayer(camadas.rel));
+
+  S.pts = construirPontosRisco(S.sin, S.relBase);
+  renderSin();
+  if (S.A && S.B) agenda();
+  carregarRelatos();
+}
+
+$('bSens').onclick = () => {
+  $('sensRes').textContent = rodarDiagnosticoSensibilidade(S.cand, S.rotas, S.pts, S.funil);
+};
+
+// ================= Troca de Abas =================
+function abaAtiva(n) {
+  S.aba = n;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.aba === n));
+  document.querySelectorAll('[data-painel]').forEach(p => (p.hidden = p.dataset.painel !== n));
+  $('reticle').hidden = n !== 'relatar';
+  $('stickyFooter').hidden = !(n === 'rota' && S.rotas.length > 0 && !S.nav);
+  if (n === 'relatar') {
+    setModo(null);
+    if (map.getZoom() < 19) map.setZoom(19);
+    atualizarCentroRelato();
+  }
+}
+document.querySelectorAll('.tab').forEach(b => (b.onclick = () => abaAtiva(b.dataset.aba)));
+
+ligarBusca('A');
+ligarBusca('B');
+aplicarTema('auto');
+abaAtiva('rota');
+
+(() => {
+  const faltas = [];
+  if (!CFG.ORS_KEY) faltas.push('ORS_KEY');
+  if (!CFG.SUPABASE_URL || !CFG.SUPABASE_KEY) faltas.push('SUPABASE_URL / SUPABASE_KEY');
+  if (faltas.length) {
+    $('avisoCfg').textContent = 'Falta preencher no config.js: ' + faltas.join(', ') + '.';
+    $('avisoCfg').hidden = false;
+  }
+})();
+
+// Registro do Service Worker (resiliência offline leve em HTTP/HTTPS)
+if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+carregarDadosLocais()
+  .then(({ sinistros, pontosCriticos }) => iniciar(sinistros, pontosCriticos))
+  .catch(err => {
+    console.error(err);
+    $('dadosErro').hidden = false;
+  });
+</script>
+</body>
+</html>

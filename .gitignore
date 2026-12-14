@@ -1,0 +1,5 @@
+config.js
+.env
+cat_vitimas.csv
+*.xlsx
+.DS_Store

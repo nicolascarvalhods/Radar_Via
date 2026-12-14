@@ -1,0 +1,1016 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.213249,
+          -30.045479
+        ]
+      },
+      "properties": {
+        "id_acidente": 681426,
+        "data": "2021-04-30",
+        "ano": 2021,
+        "hora": "17:10",
+        "periodo": "TARDE",
+        "dia_semana": "SEXTA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1827,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC2",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214297,
+          -30.045125
+        ]
+      },
+      "properties": {
+        "id_acidente": 683577,
+        "data": "2021-06-15",
+        "ano": 2021,
+        "hora": "11:50",
+        "periodo": "MANHÃ",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 149,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "36 A 45"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214233,
+          -30.045124
+        ]
+      },
+      "properties": {
+        "id_acidente": 683298,
+        "data": "2021-06-15",
+        "ano": 2021,
+        "hora": "12:15",
+        "periodo": "TARDE",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 155,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "36 A 45"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214205,
+          -30.045274
+        ]
+      },
+      "properties": {
+        "id_acidente": 684143,
+        "data": "2021-07-03",
+        "ano": 2021,
+        "hora": "15:00",
+        "periodo": "TARDE",
+        "dia_semana": "SÁBADO",
+        "rua": "AV AZENHA",
+        "numero": 173,
+        "tipo": "CHOQUE",
+        "vitimas_pedestres": 0,
+        "vitimas_ciclistas": 1,
+        "faixas_etarias_pedestres": [],
+        "veiculos_envolvidos": [
+          "auto",
+          "bicicleta",
+          "moto"
+        ],
+        "ponto_critico": "PC3",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21453,
+          -30.043722
+        ]
+      },
+      "properties": {
+        "id_acidente": 697438,
+        "data": "2022-06-30",
+        "ano": 2022,
+        "hora": "15:45",
+        "periodo": "TARDE",
+        "dia_semana": "QUINTA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1453,
+        "tipo": "QUEDA",
+        "vitimas_pedestres": 0,
+        "vitimas_ciclistas": 1,
+        "faixas_etarias_pedestres": [],
+        "veiculos_envolvidos": [
+          "bicicleta"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214205,
+          -30.045274
+        ]
+      },
+      "properties": {
+        "id_acidente": 698561,
+        "data": "2022-07-15",
+        "ano": 2022,
+        "hora": "11:10",
+        "periodo": "MANHÃ",
+        "dia_semana": "SEXTA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 173,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 2,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "NI"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC3",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214404,
+          -30.043696
+        ]
+      },
+      "properties": {
+        "id_acidente": 698583,
+        "data": "2022-07-17",
+        "ano": 2022,
+        "hora": "17:50",
+        "periodo": "TARDE",
+        "dia_semana": "DOMINGO",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1472,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "18 A 25"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214167,
+          -30.045474
+        ]
+      },
+      "properties": {
+        "id_acidente": 701913,
+        "data": "2022-10-22",
+        "ano": 2022,
+        "hora": "19:15",
+        "periodo": "NOITE",
+        "dia_semana": "SÁBADO",
+        "rua": "AV AZENHA",
+        "numero": 197,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "11 A 17"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214723,
+          -30.043229
+        ]
+      },
+      "properties": {
+        "id_acidente": 702447,
+        "data": "2022-11-03",
+        "ano": 2022,
+        "hora": "12:00",
+        "periodo": "TARDE",
+        "dia_semana": "QUINTA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1392,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "46 A 59"
+        ],
+        "veiculos_envolvidos": [
+          "lotacao"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214038,
+          -30.043167
+        ]
+      },
+      "properties": {
+        "id_acidente": 728532,
+        "data": "2023-04-04",
+        "ano": 2023,
+        "hora": "19:45",
+        "periodo": "NOITE",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV JERONIMO DE ORNELAS",
+        "numero": 55,
+        "tipo": "ABALROAMENTO",
+        "vitimas_pedestres": 0,
+        "vitimas_ciclistas": 1,
+        "faixas_etarias_pedestres": [],
+        "veiculos_envolvidos": [
+          "auto",
+          "bicicleta"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.213654,
+          -30.042929
+        ]
+      },
+      "properties": {
+        "id_acidente": 730346,
+        "data": "2023-05-17",
+        "ano": 2023,
+        "hora": "16:20",
+        "periodo": "TARDE",
+        "dia_semana": "QUARTA-FEIRA",
+        "rua": "AV JERONIMO DE ORNELAS",
+        "numero": 95,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "NI"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214208,
+          -30.045257
+        ]
+      },
+      "properties": {
+        "id_acidente": 732596,
+        "data": "2023-07-03",
+        "ano": 2023,
+        "hora": "13:10",
+        "periodo": "TARDE",
+        "dia_semana": "SEGUNDA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 171,
+        "tipo": "EVENTUAL",
+        "vitimas_pedestres": 0,
+        "vitimas_ciclistas": 1,
+        "faixas_etarias_pedestres": [],
+        "veiculos_envolvidos": [
+          "bicicleta"
+        ],
+        "ponto_critico": "PC3",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.213654,
+          -30.042929
+        ]
+      },
+      "properties": {
+        "id_acidente": 742730,
+        "data": "2024-03-02",
+        "ano": 2024,
+        "hora": "18:25",
+        "periodo": "NOITE",
+        "dia_semana": "SÁBADO",
+        "rua": "AV JERONIMO DE ORNELAS",
+        "numero": 95,
+        "tipo": "COLISÃO",
+        "vitimas_pedestres": 0,
+        "vitimas_ciclistas": 1,
+        "faixas_etarias_pedestres": [],
+        "veiculos_envolvidos": [
+          "bicicleta",
+          "moto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.213257,
+          -30.045321
+        ]
+      },
+      "properties": {
+        "id_acidente": 742550,
+        "data": "2024-03-04",
+        "ano": 2024,
+        "hora": "09:20",
+        "periodo": "MANHÃ",
+        "dia_semana": "SEGUNDA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1831,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "46 A 59"
+        ],
+        "veiculos_envolvidos": [],
+        "ponto_critico": "PC2",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21267,
+          -30.045891
+        ]
+      },
+      "properties": {
+        "id_acidente": 749087,
+        "data": "2024-08-22",
+        "ano": 2024,
+        "hora": "12:05",
+        "periodo": "TARDE",
+        "dia_semana": "QUINTA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1830,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": "PC2",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214205,
+          -30.045274
+        ]
+      },
+      "properties": {
+        "id_acidente": 749125,
+        "data": "2024-08-30",
+        "ano": 2024,
+        "hora": "16:30",
+        "periodo": "TARDE",
+        "dia_semana": "SEXTA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 173,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "18 A 25"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC3",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214202,
+          -30.045291
+        ]
+      },
+      "properties": {
+        "id_acidente": 760755,
+        "data": "2024-09-26",
+        "ano": 2024,
+        "hora": "14:30",
+        "periodo": "TARDE",
+        "dia_semana": "QUINTA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 175,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": "PC3",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.213838,
+          -30.046414
+        ]
+      },
+      "properties": {
+        "id_acidente": 767528,
+        "data": "2025-02-13",
+        "ano": 2025,
+        "hora": "13:14",
+        "periodo": "TARDE",
+        "dia_semana": "QUINTA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 310,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "NI"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21417,
+          -30.045458
+        ]
+      },
+      "properties": {
+        "id_acidente": 767555,
+        "data": "2025-02-16",
+        "ano": 2025,
+        "hora": "10:42",
+        "periodo": "MANHÃ",
+        "dia_semana": "DOMINGO",
+        "rua": "AV AZENHA",
+        "numero": 195,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "36 A 45"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.212686,
+          -30.046062
+        ]
+      },
+      "properties": {
+        "id_acidente": 768556,
+        "data": "2025-05-06",
+        "ano": 2025,
+        "hora": "12:13",
+        "periodo": "TARDE",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1853,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "26 A 35"
+        ],
+        "veiculos_envolvidos": [
+          "onibus_urb"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214723,
+          -30.043229
+        ]
+      },
+      "properties": {
+        "id_acidente": 774454,
+        "data": "2025-07-07",
+        "ano": 2025,
+        "hora": "14:10",
+        "periodo": "TARDE",
+        "dia_semana": "SEGUNDA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1392,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21458,
+          -30.043424
+        ]
+      },
+      "properties": {
+        "id_acidente": 772973,
+        "data": "2025-08-03",
+        "ano": 2025,
+        "hora": "08:03",
+        "periodo": "MANHÃ",
+        "dia_semana": "DOMINGO",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1408,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21458,
+          -30.043424
+        ]
+      },
+      "properties": {
+        "id_acidente": 794210,
+        "data": "2025-08-04",
+        "ano": 2025,
+        "hora": "07:33",
+        "periodo": "MANHÃ",
+        "dia_semana": "SEGUNDA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1408,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": true,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214306,
+          -30.043333
+        ]
+      },
+      "properties": {
+        "id_acidente": 778033,
+        "data": "2025-09-16",
+        "ano": 2025,
+        "hora": "19:45",
+        "periodo": "NOITE",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV JERONIMO DE ORNELAS",
+        "numero": 27,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214271,
+          -30.044924
+        ]
+      },
+      "properties": {
+        "id_acidente": 793859,
+        "data": "2026-02-05",
+        "ano": 2026,
+        "hora": "23:00",
+        "periodo": "NOITE",
+        "dia_semana": "QUINTA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 131,
+        "tipo": "QUEDA",
+        "vitimas_pedestres": 0,
+        "vitimas_ciclistas": 1,
+        "faixas_etarias_pedestres": [],
+        "veiculos_envolvidos": [
+          "auto",
+          "bicicleta"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.212686,
+          -30.046062
+        ]
+      },
+      "properties": {
+        "id_acidente": 794034,
+        "data": "2026-02-10",
+        "ano": 2026,
+        "hora": "10:20",
+        "periodo": "MANHÃ",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1853,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "NI"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.214728,
+          -30.043415
+        ]
+      },
+      "properties": {
+        "id_acidente": 794114,
+        "data": "2026-02-24",
+        "ano": 2026,
+        "hora": "10:35",
+        "periodo": "MANHÃ",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1409,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "11 A 17"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21267,
+          -30.045891
+        ]
+      },
+      "properties": {
+        "id_acidente": 794718,
+        "data": "2026-03-06",
+        "ano": 2026,
+        "hora": "14:41",
+        "periodo": "TARDE",
+        "dia_semana": "SEXTA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1830,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "60 +"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": "PC2",
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.213933,
+          -30.046558
+        ]
+      },
+      "properties": {
+        "id_acidente": 795265,
+        "data": "2026-03-10",
+        "ano": 2026,
+        "hora": "22:50",
+        "periodo": "NOITE",
+        "dia_semana": "TERÇA-FEIRA",
+        "rua": "AV AZENHA",
+        "numero": 305,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "NI"
+        ],
+        "veiculos_envolvidos": [
+          "auto"
+        ],
+        "ponto_critico": null,
+        "no_painel_eptc": true,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -51.21458,
+          -30.043424
+        ]
+      },
+      "properties": {
+        "id_acidente": 794996,
+        "data": "2026-03-11",
+        "ano": 2026,
+        "hora": "05:40",
+        "periodo": "MADRUGADA",
+        "dia_semana": "QUARTA-FEIRA",
+        "rua": "AV JOAO PESSOA",
+        "numero": 1408,
+        "tipo": "ATROPELAMENTO",
+        "vitimas_pedestres": 1,
+        "vitimas_ciclistas": 0,
+        "faixas_etarias_pedestres": [
+          "46 A 59"
+        ],
+        "veiculos_envolvidos": [
+          "moto"
+        ],
+        "ponto_critico": "PC1",
+        "no_painel_eptc": false,
+        "possivel_duplicidade": false,
+        "origem_coordenada": "csv",
+        "fonte": "DataPOA cat_vitimas.csv"
+      }
+    }
+  ]
+}
