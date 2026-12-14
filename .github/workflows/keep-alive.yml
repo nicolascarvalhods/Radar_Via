@@ -1,0 +1,23 @@
+name: Manter Supabase Ativo
+
+on:
+  schedule:
+    - cron: '0 12 */4 * *' # Executa a cada 4 dias às 09h (horário de Brasília)
+  workflow_dispatch: # Permite rodar manualmente para testar
+
+env:
+  SUPABASE_URL: https://icfhhuznedpyjdamnkmh.supabase.co
+  TABELA: relatos
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar tabela no Supabase
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/$TABELA?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}")
+          echo "HTTP Status: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then exit 1; fi
